@@ -1,94 +1,129 @@
-// main.js — runs a scan: load priors and collect signals, check protections,
-// score, then render. Everything happens in this browser; nothing is uploaded.
+// main.js — runs a scan (BUILD_SPEC section 7): load the population data and
+// collect signals in parallel, check protections, score, then render.
+// Nothing leaves this browser.
 import { collectSignals } from './collect.js';
 import { canvasProtection, inconsistencies } from './detect.js';
-import { scoreSignals, summarize, verdict, UNSCORED } from './score.js';
+import { scoreSignals, summarize, verdict, oneIn, UNSCORED } from './score.js';
 import { advice } from './advice.js';
 import { hashStr } from './hash.js';
-import { renderHeadline, renderIdCard, renderProtection, renderSignals, renderUnscored } from './ui.js';
+import {
+  el, renderSummary, renderId, renderProtection, renderSignals, renderUnscored, renderError,
+} from './ui.js';
 
+const VERSION = '2.0.0';
 const $ = id => document.getElementById(id);
 let lastResult = null;
-let priorsPromise = null;
 
-function loadPriors() {
-  priorsPromise ??= fetch('data/priors.json')
-    .then(r => { if (!r.ok) throw new Error(`data/priors.json: HTTP ${r.status}`); return r.json(); })
-    .catch(err => { priorsPromise = null; throw err; });  // allow a retry
-  return priorsPromise;
+const PRIORS_ERROR = [
+  "Couldn't load the population data. If you opened this file directly, serve the folder instead: ",
+  el('code', {}, 'python3 -m http.server 8000'),
+  ', then visit http://localhost:8000.',
+];
+
+async function loadPriors() {
+  const response = await fetch('data/priors.json');
+  if (!response.ok) throw new Error(`data/priors.json: HTTP ${response.status}`);
+  return response.json();
 }
 
-function show(state) {
-  $('loading').hidden = state !== 'loading';
-  $('error').hidden = state !== 'error';
-  $('results').hidden = state !== 'results';
+/** Hash of every collected signal except colorScheme, which flips with dark mode. */
+function fingerprintId(signals) {
+  const sortedEntries = Object.entries(signals)
+    .filter(([key]) => key !== 'colorScheme')
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return hashStr(JSON.stringify(sortedEntries));
 }
 
-/** Hash every collected value, with keys in a fixed order. */
-const fingerprintId = signals => hashStr(JSON.stringify(signals, Object.keys(signals).sort()));
-
-async function copyId(hash, status, code) {
-  try {
-    await navigator.clipboard.writeText(hash);
-    status.textContent = 'Copied.';
-  } catch {
-    // Clipboard API missing or denied (e.g. inside some iframes): select the text instead.
-    const range = document.createRange();
-    range.selectNodeContents(code);
-    const sel = getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    status.textContent = 'Could not copy automatically. The ID is selected: press Ctrl+C or Cmd+C.';
+function setLoading(loading) {
+  if (loading) {
+    $('status').replaceChildren(el('span', { class: 'spinner', 'aria-hidden': 'true' }), el('span', {}, "Reading your browser's signals…"));
+  } else {
+    $('status').replaceChildren();
   }
+}
+
+function buildExport({ id, summary, v, canvas, issues, rows, signals, priors }) {
+  return {
+    tool: 'FingerprintLab',
+    version: VERSION,
+    generatedAt: new Date().toISOString(),
+    fingerprintId: id,
+    range: summary && summary.measuredCount > 0
+      ? { lowBits: summary.low, highBits: summary.high, oneInLow: oneIn(summary.low), oneInHigh: oneIn(summary.high) }
+      : null,
+    verdict: summary && summary.measuredCount > 0 ? v.title : null,
+    protection: { canvas, issues },
+    signals: rows.map(r => ({
+      key: r.key, label: r.label, value: r.value, kind: r.kind, bits: r.bits,
+      lowerBound: Boolean(r.lowerBound), source: r.source ?? null,
+    })),
+    unscored: Object.fromEntries(UNSCORED.map(spec => [spec.key, signals[spec.key] ?? null])),
+    priorsRetrieved: priors ? priors.retrieved : null,
+  };
 }
 
 function exportJson() {
   if (!lastResult) return;
   const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: `fingerprint_${lastResult.id.slice(0, 8)}.json` });
+  const a = el('a', { href: url, download: `fingerprint-${lastResult.fingerprintId.slice(0, 8)}.json` });
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 async function scan() {
-  show('loading');
+  setLoading(true);
+  $('error').hidden = true;
+  $('results').hidden = true;
   try {
-    const [priors, signals] = await Promise.all([loadPriors(), collectSignals()]);
+    const [priorsResult, signals] = await Promise.all([
+      loadPriors().then(priors => ({ priors }), error => ({ error })),
+      collectSignals(),
+    ]);
+    const { priors } = priorsResult;
     const canvas = canvasProtection();
     const issues = inconsistencies(signals);
-    const rows = scoreSignals(signals, priors);
-    const summary = summarize(rows);
-    const v = verdict(summary);
     const tips = advice({ browser: signals.browser, canvas, issues });
     const id = fingerprintId(signals);
 
-    lastResult = {
-      generatedAt: new Date().toISOString(),
-      id, summary, verdict: v, canvasProtection: canvas, inconsistencies: issues,
-      scored: rows, signals,
-      sources: { priorsRetrieved: priors.retrieved, literature: priors.literature_source },
-    };
+    renderId($('id-card'), id);
+    renderProtection($('protection-card'), canvas, issues, tips);
+    renderUnscored($('unscored-card'), UNSCORED, signals);
 
-    renderHeadline($('headline'), summary, v);
-    renderIdCard($('idCard'), id, copyId);
-    renderProtection($('protection'), canvas, issues, tips);
-    renderSignals($('signalRows'), rows, signals.device);
-    renderUnscored($('unscoredRows'), UNSCORED, signals);
-    show('results');
+    let rows = [], summary = null, v = null;
+    if (priors) {
+      rows = scoreSignals(signals, priors);
+      summary = summarize(rows);
+      v = verdict(summary);
+      // Show the browser with its version, e.g. "Chrome 131".
+      const display = rows.map(r => (r.key === 'browser' && r.value && signals.browserVersion
+        ? { ...r, value: `${r.value} ${signals.browserVersion}` } : r));
+      renderSummary($('summary-card'), summary, v, rows);
+      renderSignals($('signals-card'), display);
+      $('priors-retrieved').textContent = `, retrieved ${priors.retrieved}`;
+    } else {
+      // Still show what doesn't need population data, without the range.
+      console.error('Population data failed to load:', priorsResult.error);
+      renderError($('error'), PRIORS_ERROR, scan);
+      $('error').hidden = false;
+      $('priors-retrieved').textContent = '';
+    }
+    $('summary-card').hidden = !priors;
+    $('signals-card').hidden = !priors;
+
+    lastResult = buildExport({ id, summary, v, canvas, issues, rows, signals, priors });
+    $('results').hidden = false;
   } catch (err) {
     console.error('Scan failed:', err);
-    $('errorText').textContent = location.protocol === 'file:'
-      ? 'This page was opened straight from disk, so the browser blocked it from loading its data. '
-        + 'Serve the folder instead: run "python3 -m http.server 8000" in it and open http://localhost:8000.'
-      : `Something went wrong while scanning: ${err.message || err}`;
-    show('error');
+    renderError($('error'), 'The scan could not finish in this browser. Please try again.', scan);
+    $('error').hidden = false;
+  } finally {
+    setLoading(false);
   }
 }
 
-$('exportBtn').addEventListener('click', exportJson);
-$('rerunBtn').addEventListener('click', scan);
-$('retryBtn').addEventListener('click', scan);
+$('export-btn').addEventListener('click', exportJson);
+$('rescan-btn').addEventListener('click', scan);
 scan();

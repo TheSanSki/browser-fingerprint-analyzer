@@ -10,7 +10,7 @@ Browser fingerprinting identifies a browser by the combination of settings, hard
 - **User agent**: browser, version and operating system.
 - **Languages**: your preferred languages, in order.
 - **CPU threads** (`hardwareConcurrency`): how many threads your processor can run at once.
-- **Device memory**: approximate RAM. Only Chromium browsers report it, rounded to a few buckets and capped at 8 GB.
+- **Device memory**: approximate RAM. Only Chromium browsers report it.
 - **Screen size and colour depth**: the size of your *display*, not your window. Resizing or maximising the window does not change `screen.width` or `screen.height`.
 - **Time zone**: read from your operating system's clock, so a VPN does not hide it.
 - **GPU name**: exposed through WebGL. In Berke et al. (2025) it was the single most identifying signal.

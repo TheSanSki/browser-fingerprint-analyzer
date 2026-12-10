@@ -11,3 +11,7 @@
 # Python
 __pycache__/
 .pytest_cache/
+backend/*.sqlite3
+.venv/
+node_modules/
+test-results/

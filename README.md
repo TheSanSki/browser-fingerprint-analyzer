@@ -97,7 +97,7 @@ docs/how-it-works.md    plain-English explainer
 
 ## Design decisions
 
-- **No third-party scripts.** Chart.js was dropped; per-signal bits are simple CSS bars. That allows a strict Content Security Policy (`script-src 'self'; style-src 'self'`), and collected values are only ever written with `textContent`.
+- **No third-party scripts.** Per-signal bits are simple CSS bars, not a charting library. That allows a strict Content Security Policy (`script-src 'self'; style-src 'self'`), and collected values are only ever written with `textContent`.
 - **No build step.** Plain ES modules served as static files.
 - **No fake loading delays.** The spinner shows only while real async work runs (the audio render, Client Hints and the data fetch).
 - **Honest numbers over impressive ones.** The first version scored signals by string length and character variety, which rated almost everyone "Critical". It now uses real data where it exists, labels averages as averages, and shows a range.

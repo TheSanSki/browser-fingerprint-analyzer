@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
-  <meta name="referrer" content="no-referrer" />
-  <title>Browser Fingerprint Analyzer</title>
-  <meta name="description" content="See how many browsers share your setup, using real usage data. Runs entirely in your browser: no cookies, no login, nothing uploaded." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9v14l-12 7L4 23V9z' fill='%236366f1'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How trackable is your browser? · FingerprintLab</title>
+  <meta name="description" content="See how rare your browser's combination of details is, using real usage data, and whether your browser protects you from fingerprinting. Runs on your device.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9v14l-12 7L4 23V9z' fill='%236366f1'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -17,85 +15,46 @@
 <header>
   <div class="header-inner">
     <div class="brand"><span class="brand-icon" aria-hidden="true">⬡</span> FingerprintLab</div>
-    <a class="header-link" href="https://github.com/TheSanSki/browser-fingerprint-analyzer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <a class="header-link" href="https://github.com/TheSanSki/browser-fingerprint-analyzer" target="_blank" rel="noopener">GitHub</a>
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" aria-labelledby="hero-title">
   <p class="hero-label">Browser privacy check</p>
-  <h1>How unique is <em>your browser?</em></h1>
-  <p>Websites can recognise your browser from its settings and hardware alone, without cookies.
-     See what yours reveals, how common it is, and whether your browser is protecting you.</p>
+  <h1 id="hero-title">How unique is <em>your browser?</em></h1>
+  <p>Websites can recognise your browser without cookies by reading dozens of small details about it.
+     This page reads the same details, works out how rare your combination is, and checks whether your browser is protecting you.
+     Everything runs on your device. Nothing is sent anywhere unless you choose to compare.</p>
 </section>
 
-<div id="loading" class="state" role="status" aria-live="polite">
-  <div class="spin-ring" aria-hidden="true"></div>
-  <p class="state-text">Reading your browser's signals…</p>
-  <p class="state-hint slow-hint">Still loading? If you opened this file straight from disk, it needs a local server:
-     run <code>python3 -m http.server 8000</code> in the project folder and open <code>http://localhost:8000</code>.</p>
-  <noscript><p class="state-hint">This page needs JavaScript to read your browser's signals.</p></noscript>
-</div>
-
-<div id="error" class="state" hidden>
-  <p class="error-title">The scan did not finish</p>
-  <p class="state-hint" id="errorText"></p>
-  <button class="btn btn-primary" id="retryBtn" type="button">Try again</button>
-</div>
-
-<main id="results" hidden>
+<main>
   <div class="container">
+    <p id="status" class="status-line" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span>Reading your browser's signals…</span><span class="slow-hint">Still waiting? If you opened this file directly, serve the folder instead: <code>python3 -m http.server 8000</code>, then visit http://localhost:8000.</span></p>
+    <noscript><p class="status-line">This page needs JavaScript to read your browser's signals.</p></noscript>
 
-    <section class="card" id="headline" aria-label="Summary"></section>
+    <section id="error" class="card card--error" hidden></section>
 
-    <div class="grid-2">
-      <section class="card" id="idCard" aria-label="Fingerprint ID"></section>
-      <section class="card" id="protection" aria-label="Protection"></section>
+    <div id="results" hidden>
+      <section id="summary-card" class="card"></section>
+      <section id="id-card" class="card"></section>
+      <section id="protection-card" class="card"></section>
+      <section id="signals-card" class="card"></section>
+      <section id="unscored-card" class="card"></section>
+      <section id="compare-card" class="card" hidden><h2>Compare with other visitors (optional)</h2></section>
+      <section id="headers-card" class="card" hidden><h2>What every site sees before any code runs</h2></section>
+      <div class="actions">
+        <button id="export-btn" class="btn" type="button">Download results (JSON)</button>
+        <button id="rescan-btn" class="btn btn--ghost" type="button">Scan again</button>
+      </div>
     </div>
-
-    <section>
-      <div class="section-head">
-        <h2>Scored signals</h2>
-        <p>“Your value” rows compare your exact value with worldwide usage. “Average” rows have no per-value data yet,
-           so they show how identifying the signal is on average (US study, 2023), not how rare your value is.</p>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Signal</th><th>Your value</th><th>How common</th><th>Bits</th><th>Source</th></tr>
-          </thead>
-          <tbody id="signalRows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-head">
-        <h2>Also collected</h2>
-        <p>Fingerprinting scripts read these too, but there is no public data on how common each value is, so they are not scored.
-           They still go into your fingerprint ID.</p>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Signal</th><th>Value</th><th>What it reveals</th></tr></thead>
-          <tbody id="unscoredRows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <div class="actions">
-      <button class="btn btn-primary" id="exportBtn" type="button">Export as JSON</button>
-      <button class="btn btn-ghost" id="rerunBtn" type="button">Scan again</button>
-    </div>
-
   </div>
 </main>
 
 <footer>
-  <p>Runs entirely in your browser; nothing is sent anywhere.</p>
-  <p>Usage data: <a href="https://gs.statcounter.com/" target="_blank" rel="noopener noreferrer">StatCounter Global Stats</a>,
-     licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
-     Average entropy: Berke et al.,
-     <a href="https://arxiv.org/html/2410.06954v3" target="_blank" rel="noopener noreferrer">“How Unique is Whose Web Browser?”</a>, PoPETs 2025.</p>
+  <p>Runs entirely in your browser. Nothing is sent anywhere unless you opt in to compare.</p>
+  <p>Population data: <a href="https://gs.statcounter.com/" target="_blank" rel="noopener">StatCounter Global Stats</a> (CC BY-SA 3.0)<span id="priors-retrieved"></span>.</p>
+  <p>Typical-signal figures: <a href="https://arxiv.org/html/2410.06954v3" target="_blank" rel="noopener">Berke et al., PoPETs 2025</a>.</p>
+  <p><a href="https://github.com/TheSanSki/browser-fingerprint-analyzer/blob/main/docs/how-it-works.md" target="_blank" rel="noopener">How this works</a></p>
 </footer>
 
 </body>

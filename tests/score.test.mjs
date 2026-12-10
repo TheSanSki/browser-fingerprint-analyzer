@@ -72,7 +72,11 @@ test('oneIn', () => {
   assert.equal(oneIn(100), 6e9);
 });
 
-test('verdict thresholds', () => {
+test('verdict thresholds at 19.9 / 20 / 31.9 / 32', () => {
+  assert.equal(verdict({ high: 19.9 }).level, 'low');
+  assert.equal(verdict({ high: 20 }).level, 'medium');
+  assert.equal(verdict({ high: 31.9 }).level, 'medium');
+  assert.equal(verdict({ high: 32 }).level, 'high');
   assert.equal(verdict({ high: MAX_BITS }).level, 'high');
   assert.equal(verdict({ high: MAX_BITS - 0.5 }).level, 'high');
   assert.equal(verdict({ high: MAX_BITS - 0.6 }).level, 'medium');
