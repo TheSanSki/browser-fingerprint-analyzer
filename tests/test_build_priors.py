@@ -64,6 +64,23 @@ class PriorTests(unittest.TestCase):
             bp.build_prior({"A": 0.8, "B": 0.3}, self.META)
 
 
+class RealManifestTests(unittest.TestCase):
+    TABLES = {"screenDesktop", "screenMobile", "osDesktop", "osMobile", "browserDesktop", "browserMobile"}
+
+    def test_build_on_real_manifest(self):
+        manifest = json.loads((bp.RAW / "manifest.json").read_text(encoding="utf-8"))
+        built = bp.build(manifest, bp.RAW)
+        self.assertEqual(set(built["share_tables"]), self.TABLES)
+        for name, table in built["share_tables"].items():
+            with self.subTest(table=name):
+                self.assertLessEqual(table["min_p"], max(table["values"].values()))
+                self.assertLessEqual(sum(table["values"].values()), 1.0 + 1e-6)
+                self.assertGreaterEqual(table["residual"], bp.RESIDUAL_FLOOR)
+                self.assertTrue(table["source"] and table["url"].startswith("https://"))
+        self.assertTrue(built["literature"])
+        self.assertTrue(built["literature_source"]["url"].startswith("https://"))
+
+
 class CommittedDataTests(unittest.TestCase):
     def test_priors_json_is_up_to_date(self):
         """data/priors.json must match what the pipeline builds from data/raw/."""

@@ -6,6 +6,7 @@ import {
 } from '../js/score.js';
 
 const priors = JSON.parse(readFileSync(new URL('../data/priors.json', import.meta.url), 'utf8'));
+const vectors = JSON.parse(readFileSync(new URL('./vectors.json', import.meta.url), 'utf8')).cases;
 const table = { values: { A: 0.5, B: 0.25, C: 0.05 }, min_p: 0.05, residual: 0.2 };
 
 test('surprisal', () => {
@@ -15,6 +16,16 @@ test('surprisal', () => {
   assert.throws(() => surprisal(0), RangeError);
   assert.throws(() => surprisal(1.5), RangeError);
   assert.throws(() => surprisal(NaN), RangeError);
+});
+
+test('scoreAgainstTable: shared vectors (same cases as tests/test_scoring_vectors.py)', () => {
+  assert.ok(vectors.length >= 6);
+  for (const c of vectors) {
+    const r = scoreAgainstTable(c.table, c.value);
+    assert.equal(r.kind, c.expected_kind, c.name);
+    assert.ok(Math.abs(r.bits - c.expected_bits) < 1e-12, `${c.name}: ${r.bits} != ${c.expected_bits}`);
+    if ('expected_lower_bound' in c) assert.equal(r.lowerBound, c.expected_lower_bound, c.name);
+  }
 });
 
 test('scoreAgainstTable: listed value gets its exact share', () => {

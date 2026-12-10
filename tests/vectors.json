@@ -1,0 +1,128 @@
+{
+  "_readme": "Shared cases for scoreAgainstTable (js/score.js) and score_against_table (backend/scoring.py). expected_bits = -log2(p).",
+  "cases": [
+    {
+      "name": "listed, most common value",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.2
+      },
+      "value": "A",
+      "expected_bits": 1.0,
+      "expected_kind": "measured",
+      "expected_lower_bound": false
+    },
+    {
+      "name": "listed, rare value",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.2
+      },
+      "value": "C",
+      "expected_bits": 4.321928094887363,
+      "expected_kind": "measured",
+      "expected_lower_bound": false
+    },
+    {
+      "name": "unlisted, bounded by min_p",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.2
+      },
+      "value": "Z",
+      "expected_bits": 4.321928094887363,
+      "expected_kind": "measured",
+      "expected_lower_bound": true
+    },
+    {
+      "name": "unlisted, bounded by residual",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.01
+      },
+      "value": "Z",
+      "expected_bits": 6.643856189774724,
+      "expected_kind": "measured",
+      "expected_lower_bound": true
+    },
+    {
+      "name": "unlisted, residual at the 0.1% floor",
+      "table": {
+        "values": {
+          "Android": 0.7206,
+          "iOS": 0.2792
+        },
+        "min_p": 0.2792,
+        "residual": 0.001
+      },
+      "value": "HarmonyOS",
+      "expected_bits": 9.965784284662087,
+      "expected_kind": "measured",
+      "expected_lower_bound": true
+    },
+    {
+      "name": "value shared by everyone",
+      "table": {
+        "values": {
+          "X": 1.0
+        },
+        "min_p": 1.0,
+        "residual": 0.001
+      },
+      "value": "X",
+      "expected_bits": 0.0,
+      "expected_kind": "measured",
+      "expected_lower_bound": false
+    },
+    {
+      "name": "missing value",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.2
+      },
+      "value": null,
+      "expected_bits": 0,
+      "expected_kind": "unavailable"
+    },
+    {
+      "name": "empty value",
+      "table": {
+        "values": {
+          "A": 0.5,
+          "B": 0.25,
+          "C": 0.05
+        },
+        "min_p": 0.05,
+        "residual": 0.2
+      },
+      "value": "",
+      "expected_bits": 0,
+      "expected_kind": "unavailable"
+    }
+  ]
+}
