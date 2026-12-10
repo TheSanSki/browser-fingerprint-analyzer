@@ -21,11 +21,30 @@ Canvas fingerprinting is one of the most accurate and widely used device signatu
 3. **Extraction**: The resulting drawing is converted to a base64 Data URL or hashed directly. Even a one-pixel difference results in a completely different hash signature.
 
 ### 3. Entropy & Uniqueness
-In information theory, **entropy** (measured in bits) represents the amount of surprise or uncertainty:
-- **0 Bits**: The feature is identical for everyone (e.g. they use the same browser version).
-- **N Bits**: The browser value identifies you among a group of $2^N$ users.
-- For example, if a Canvas signature has $12.0$ bits of entropy, it means only 1 in $2^{12}$ ($4,096$) users will share that exact signature.
-- Combined, these bits of entropy form a highly unique fingerprint. When the total entropy exceeds ~33 bits, a browser fingerprint is likely unique across the entire global internet population.
+In information theory, **entropy** (measured in bits) is the amount of uncertainty a value removes:
+- **0 bits**: everyone has the same value, so it tells a tracker nothing.
+- **N bits**: a typical value is shared by about 1 in $2^N$ browsers.
+- About **33 bits** is enough to single out one person on Earth, since $2^{33} \approx 8.6$ billion.
+
+#### How this tool scores you
+Measuring how rare *your* exact value is requires a large database of other browsers' fingerprints, which a privacy-respecting, client-only tool doesn't have. So each attribute is scored with a **reference value**: the average entropy of that attribute measured across a real population of browsers.
+
+| Attribute | Bits | Source |
+|---|---|---|
+| User agent | 10.0 | Eckersley 2010 |
+| Screen resolution & colour depth | 4.83 | Eckersley 2010 |
+| Timezone | 3.04 | Eckersley 2010 |
+| Canvas rendering | 8.0 | Author's estimate |
+| Language | 3.5 | Author's estimate |
+| CPU cores | 2.5 | Author's estimate |
+| Device memory | 2.0 | Author's estimate |
+
+Eckersley 2010 = P. Eckersley, "How Unique Is Your Web Browser?", *Privacy Enhancing Technologies Symposium*, 2010, Table 2 (470,161 browsers). That study found at least 18.1 bits of entropy in the full fingerprint and that 83.6% of browsers in the sample had a unique one.
+
+**Limitations, stated plainly:**
+- Values marked "estimate" are not from a published measurement and are shown with a † in the UI. Replacing them with figures from a larger study (for example AmIUnique, Laperdrix et al., IEEE S&P 2016) is the main open improvement.
+- The total is a **sum**, which assumes attributes are independent. They aren't (screen size correlates with OS, which is in the user agent), so the total is an upper bound.
+- The score is the same for two browsers that expose the same attributes. What changes your score is hiding or blocking attributes, which is exactly what the mitigations do.
 
 ---
 

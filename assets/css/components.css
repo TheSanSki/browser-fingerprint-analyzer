@@ -457,7 +457,7 @@
 .grid-cell {
     padding: 18px 24px;
     align-self: start;
-    word-break: break-all;
+    overflow-wrap: anywhere; /* wrap long values (UA, hashes) without splitting normal words */
 }
 
 .grid-cell.label-cell {

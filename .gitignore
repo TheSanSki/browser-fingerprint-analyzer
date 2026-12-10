@@ -8,9 +8,4 @@
 *.tmp
 *.zip
 
-# Next.js Archive dependencies & caches (if kept)
-nextjs-archive/node_modules/
-nextjs-archive/.next/
-nextjs-archive/out/
-nextjs-archive/build/
-nextjs-archive/.env*.local
+node_modules/

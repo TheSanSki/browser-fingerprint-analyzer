@@ -49,7 +49,10 @@
             ctx.lineTo(235, 8);
             ctx.stroke();
 
-            return canvas.toDataURL();
+            // Hash the rendered pixels so the UI shows a short, comparable
+            // signature instead of a multi-kilobyte data URL.
+            const dataUrl = canvas.toDataURL();
+            return window.EntropyEngine ? window.EntropyEngine.hashFingerprint(dataUrl) : dataUrl;
         } catch (e) {
             return 'restricted';
         }

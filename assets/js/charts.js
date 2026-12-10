@@ -22,6 +22,11 @@
      * Initialize Bar and Radar graphs representing component bits strength.
      */
     function renderCharts(components) {
+        // Chart.js loads from a CDN; if it is blocked, keep the rest of the page working.
+        if (typeof window.Chart === 'undefined') {
+            console.warn('Chart.js not available, skipping charts.');
+            return;
+        }
         destroyCharts();
 
         const labels = components.map(c => c.label);
@@ -35,7 +40,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Entropy (bits)',
+                        label: 'Identifying bits',
                         data: dataValues,
                         backgroundColor: 'rgba(99, 102, 241, 0.55)', // Indigo-500 trans
                         borderColor: '#6366f1',                      // Indigo-500
@@ -107,7 +112,7 @@
                             pointLabels: { color: '#94a3b8', font: { size: 9 } },
                             ticks: { display: false },
                             suggestedMin: 0,
-                            suggestedMax: 12
+                            suggestedMax: 10
                         }
                     }
                 }

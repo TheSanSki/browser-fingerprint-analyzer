@@ -3,9 +3,9 @@
 
     let currentResult = null;
     let activeFilter = 'all';
+    const MAX_COMPONENT_BITS = 10;
 
     // Steps configuration representing loading phase transitions
-    const STEPS = ['Hardware', 'Graphics', 'Fonts', 'Network', 'Audio'];
 
     /**
      * Show loader, transition steps, and run analysis callback.
@@ -39,7 +39,7 @@
                 });
 
                 currentStepIdx++;
-                setTimeout(runStep, 450); // duration per step
+                setTimeout(runStep, 250); // short animation; the real scan takes a few ms
             } else {
                 // Set final step completed status
                 stepEls.forEach(el => el.className = 'step completed');
@@ -61,12 +61,13 @@
      */
     function getBrowserName(userAgent) {
         const ua = userAgent.toLowerCase();
+        // Order matters: Edge and Opera UAs also contain "chrome", and Chrome's contains "safari".
+        if (ua.includes('edg/')) return 'Microsoft Edge';
+        if (ua.includes('opr/') || ua.includes('opera')) return 'Opera';
         if (ua.includes('firefox')) return 'Mozilla Firefox';
-        if (ua.includes('chrome') && !ua.includes('chromium')) return 'Google Chrome';
-        if (ua.includes('safari') && !ua.includes('chrome')) return 'Apple Safari';
-        if (ua.includes('edge')) return 'Microsoft Edge';
-        if (ua.includes('opera')) return 'Opera';
-        return 'Chromium-Based Browser';
+        if (ua.includes('chrome') || ua.includes('crios')) return 'Google Chrome';
+        if (ua.includes('safari')) return 'Apple Safari';
+        return 'Unknown';
     }
 
     /**
@@ -85,7 +86,7 @@
         headerRow.innerHTML = `
             <div class="grid-cell">Signal Component</div>
             <div class="grid-cell">Raw Scan Value</div>
-            <div class="grid-cell">Entropy Value</div>
+            <div class="grid-cell">Identifying bits († = estimate)</div>
             <div class="grid-cell">Recommended Mitigation</div>
         `;
         grid.appendChild(headerRow);
@@ -119,18 +120,28 @@
             const isMedium = comp.entropy >= 3.0 && comp.entropy < 6.0;
             const barClass = isHigh ? 'high' : (isMedium ? 'medium' : 'low');
 
-            row.innerHTML = `
-                <div class="grid-cell label-cell">${comp.label}</div>
-                <div class="grid-cell value-cell">${comp.value}</div>
-                <div class="grid-cell entropy-cell">
-                    <span class="entropy-number">${comp.entropy} <span style="font-size: 10px; color:#64748b; font-weight:normal;">bits</span></span>
-                    <div class="entropy-bar-wrap">
-                        <div class="entropy-bar ${barClass}" style="width: ${(comp.entropy / 12) * 100}%"></div>
-                    </div>
-                    <span class="frequency-label">Freq: ${comp.globalFrequency}%</span>
-                </div>
-                <div class="grid-cell mitigation-cell">${comp.mitigation}</div>
-            `;
+            // Build cells with textContent: scanned values (e.g. the user
+            // agent) are untrusted input and must never be parsed as HTML.
+            const cell = (cls, text) => {
+                const el = document.createElement('div');
+                el.className = `grid-cell ${cls}`;
+                el.textContent = text;
+                return el;
+            };
+
+            const entropyCell = document.createElement('div');
+            entropyCell.className = 'grid-cell entropy-cell';
+            entropyCell.innerHTML = `
+                <span class="entropy-number"></span>
+                <div class="entropy-bar-wrap"><div class="entropy-bar ${barClass}"></div></div>
+                <span class="frequency-label"></span>`;
+            entropyCell.querySelector('.entropy-number').textContent = `${comp.entropy} bits${comp.source ? '' : ' †'}`;
+            entropyCell.querySelector('.entropy-bar').style.width = `${(comp.entropy / MAX_COMPONENT_BITS) * 100}%`;
+            entropyCell.querySelector('.frequency-label').textContent =
+                comp.entropy > 0 ? `Typical value shared by ~1 in ${comp.sharedByOneIn.toLocaleString()}` : 'Hidden by your browser';
+            entropyCell.title = comp.source ? `Source: ${comp.source}` : 'Author estimate: no published measurement used';
+
+            row.append(cell('label-cell', comp.label), cell('value-cell', comp.value), entropyCell, cell('mitigation-cell', comp.mitigation));
             grid.appendChild(row);
         });
     }
