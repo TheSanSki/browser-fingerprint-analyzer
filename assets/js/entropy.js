@@ -1,24 +1,25 @@
 (function() {
     'use strict';
 
+    const UNAVAILABLE = new Set(['Unknown', 'restricted', 'unsupported']);
+
     /**
-     * Calculates logarithmic pseudo-entropy bits based on string variations and lengths.
+     * Identifying information (bits) a component contributes.
+     *
+     * We can't measure how rare *your* value is without a population
+     * database, so each component is scored with a reference value: the
+     * average Shannon entropy of that attribute across a population of
+     * browsers. Where a peer-reviewed measurement exists it is cited in
+     * COMPONENT_SPECS[key].source; otherwise the value is the author's
+     * estimate and marked as such. A component the browser hides or blocks
+     * contributes 0 bits.
      */
-    function calculatePseudoEntropy(value, maxBits) {
-        if (!value || value === 'Unknown' || value === 'restricted' || value === 'unsupported') {
+    function estimateEntropy(key, value) {
+        const spec = COMPONENT_SPECS[key];
+        if (!spec || !value || UNAVAILABLE.has(value)) {
             return 0;
         }
-
-        const uniqueChars = new Set(value).size;
-        const length = value.length;
-
-        // Compression calculation
-        const rawEntropy = Math.log2(uniqueChars + 1) * Math.log2(length + 1);
-        const scaleFactor = 12.0;
-        const scaled = (rawEntropy / scaleFactor) * maxBits;
-
-        const finalEntropy = Math.min(maxBits, Math.max(0.1, scaled));
-        return Math.round(finalEntropy * 100) / 100;
+        return spec.referenceBits;
     }
 
     /**
@@ -47,41 +48,53 @@
         return toHex(h1) + toHex(h2) + toHex(h3) + toHex(h4);
     }
 
+    // Sources: values marked with `source` come from the cited study.
+    // `source: null` means no published per-attribute figure was used and the
+    // number is the author's estimate. See docs/how-it-works.md.
+    const EKS = 'Eckersley, "How Unique Is Your Web Browser?", PETS 2010 (470,161 browsers)';
+
     const COMPONENT_SPECS = {
         userAgent: {
             label: 'User Agent String',
-            maxBits: 10.0,
-            mitigation: 'Use standard, common user-agent profiles or modern browsers that reduce UA details.'
+            referenceBits: 10.0,
+            source: EKS,
+            mitigation: 'Use a mainstream, up-to-date browser so your UA matches many others, or one that reduces UA detail.'
         },
         language: {
             label: 'Preferred System Language',
-            maxBits: 3.5,
-            mitigation: 'Set your browser preferred language to English (US) to blend in with the majority of web users.'
+            referenceBits: 3.5,
+            source: null,
+            mitigation: 'Using the most common language setting for your region helps you blend in.'
         },
         hardwareConcurrency: {
             label: 'CPU Cores (Hardware Concurrency)',
-            maxBits: 2.5,
-            mitigation: 'Use browsers like Brave or Tor that spoof this value (usually reporting 4 or 8).'
+            referenceBits: 2.5,
+            source: null,
+            mitigation: 'Use browsers like Brave or Tor that report a standard value.'
         },
         deviceMemory: {
             label: 'Device RAM Size',
-            maxBits: 2.0,
-            mitigation: 'Enable privacy modes; many modern browsers naturally clamp this value to standard sizes like 8 GB.'
+            referenceBits: 2.0,
+            source: null,
+            mitigation: 'Chromium already rounds this to a few buckets; Firefox and Safari do not expose it at all.'
         },
         screenResolution: {
             label: 'Screen Resolution & Color Depth',
-            maxBits: 6.0,
-            mitigation: 'Avoid running your browser in full-screen or maximize layout, or use standard desktop displays.'
+            referenceBits: 4.83,
+            source: EKS,
+            mitigation: 'Common display sizes blend in; Tor Browser letterboxes the window to standard sizes.'
         },
         timezone: {
             label: 'System Timezone',
-            maxBits: 4.8,
-            mitigation: 'Set your device timezone to UTC or route your traffic through a VPN / proxy that overrides the zone.'
+            referenceBits: 3.04,
+            source: EKS,
+            mitigation: 'Tor Browser reports UTC; otherwise your timezone is shared with everyone in your region.'
         },
         canvasSignature: {
-            label: 'Canvas Graphic Signature',
-            maxBits: 12.0,
-            mitigation: 'Utilize privacy browsers that add subtle pixel noise to block Canvas tracking, or use canvas blocker extensions.'
+            label: 'Canvas Rendering Hash',
+            referenceBits: 8.0,
+            source: null,
+            mitigation: 'Browsers like Brave add per-site noise to canvas output; Tor Browser blocks canvas reads by default.'
         }
     };
 
@@ -92,23 +105,20 @@
         Object.keys(COMPONENT_SPECS).forEach((key) => {
             const spec = COMPONENT_SPECS[key];
             const value = raw[key] || 'Unknown';
-            const entropy = calculatePseudoEntropy(value, spec.maxBits);
+            const entropy = estimateEntropy(key, value);
             totalEntropy += entropy;
 
-            let globalFrequency = 100 * Math.pow(2, -entropy);
-            if (value === 'Unknown' || value === 'restricted' || value === 'unsupported') {
-                globalFrequency = 95.0;
-            } else {
-                globalFrequency = Math.min(85.0, Math.max(0.01, globalFrequency));
-            }
-            globalFrequency = Math.round(globalFrequency * 100) / 100;
+            // A typical value of an attribute with H bits is shared by about
+            // 1 in 2^H browsers. Hidden attributes are shared by everyone.
+            const sharedByOneIn = Math.max(1, Math.round(Math.pow(2, entropy)));
 
             components.push({
                 key,
                 label: spec.label,
                 value,
                 entropy,
-                globalFrequency,
+                sharedByOneIn,
+                source: spec.source,
                 mitigation: spec.mitigation
             });
         });
@@ -116,16 +126,23 @@
         const combinedValues = components.map((c) => `${c.key}:${c.value}`).join('|');
         const fingerprintHash = hashFingerprint(combinedValues);
 
-        const maxTotalEntropy = 40.8;
+        // Summing assumes the attributes are independent. They aren't (UA
+        // and screen size correlate, for example), so the total is an upper
+        // bound on the real identifying information.
+        const maxTotalEntropy = Object.values(COMPONENT_SPECS).reduce((sum, s) => sum + s.referenceBits, 0);
         const anonymityFactor = Math.max(0, 1 - (totalEntropy / maxTotalEntropy));
         const anonymityScore = Math.round(anonymityFactor * 1000) / 10;
 
+        // Risk bands are the author's choice, anchored on two reference points:
+        // ~33 bits is enough to single out one person on Earth (2^33 ≈ 8.6e9),
+        // and Eckersley (2010) found fingerprints carrying at least 18.1 bits
+        // made 83.6% of browsers in his sample unique.
         let riskLevel = 'Low';
-        if (anonymityScore < 20) {
+        if (totalEntropy >= 25) {
             riskLevel = 'Critical';
-        } else if (anonymityScore < 50) {
+        } else if (totalEntropy >= 15) {
             riskLevel = 'High';
-        } else if (anonymityScore < 80) {
+        } else if (totalEntropy >= 8) {
             riskLevel = 'Medium';
         }
 
@@ -140,7 +157,7 @@
 
     // Expose engine to global scope
     window.EntropyEngine = {
-        calculatePseudoEntropy,
+        estimateEntropy,
         hashFingerprint,
         analyzeFingerprint,
         COMPONENT_SPECS

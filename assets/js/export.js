@@ -87,7 +87,7 @@
         // Fingerprint values
         ctx.fillStyle = '#f1f5f9';
         ctx.font = '13px monospace';
-        ctx.fillText('UNIQUE IDENTITY HASH:', 40, 130);
+        ctx.fillText('FINGERPRINT HASH:', 40, 130);
         
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 15px monospace';
@@ -96,7 +96,7 @@
         // Metrics Labels
         ctx.fillStyle = '#94a3b8';
         ctx.font = '10px sans-serif';
-        ctx.fillText('TOTAL ENTROPY', 40, 205);
+        ctx.fillText('IDENTIFYING BITS', 40, 205);
         ctx.fillText('ANONYMITY INDEX', 220, 205);
         ctx.fillText('TRACKING RISK', 400, 205);
 

@@ -31,7 +31,7 @@
             <nav class="header-nav">
                 <a href="#results" class="nav-link">Results</a>
                 <a href="#components" class="nav-link">Components</a>
-                <a href="docs/how-it-works.md" class="nav-link" target="_blank">How it works</a>
+                <a href="https://github.com/TheSanSki/browser-fingerprint-analyzer/blob/main/docs/how-it-works.md" class="nav-link" target="_blank" rel="noopener">How it works</a>
             </nav>
         </div>
     </header>
@@ -56,11 +56,10 @@
             </div>
             <p class="loading-label">Collecting browser signals<span class="dots"></span></p>
             <div class="loading-steps" id="loadingSteps">
-                <span class="step" data-step="0">Hardware</span>
-                <span class="step" data-step="1">Graphics</span>
-                <span class="step" data-step="2">Fonts</span>
-                <span class="step" data-step="3">Network</span>
-                <span class="step" data-step="4">Audio</span>
+                <span class="step" data-step="0">Browser</span>
+                <span class="step" data-step="1">Hardware</span>
+                <span class="step" data-step="2">Screen</span>
+                <span class="step" data-step="3">Canvas</span>
             </div>
         </div>
     </div>
@@ -74,7 +73,7 @@
                 <div class="score-banner-inner">
                     <div class="score-primary">
                         <div class="score-number" id="uniquenessScore">--</div>
-                        <div class="score-unit">entropy bits</div>
+                        <div class="score-unit">identifying bits (upper bound)</div>
                     </div>
                     <div class="score-divider"></div>
                     <div class="score-meta">
@@ -92,7 +91,7 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-value" id="uniquenessPercent">--%</div>
-                    <div class="stat-label">Uniqueness Index</div>
+                    <div class="stat-label">Anonymity Score</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-value risk-badge" id="trackingRisk">--</div>
@@ -116,14 +115,14 @@
                         </svg>
                     </button>
                 </div>
-                <p class="hash-note">This 128-bit hash uniquely identifies your browser configuration. It is never sent to any server.</p>
+                <p class="hash-note">A 128-bit hash of the signals above. Browsers with identical signals get the same hash. It is never sent to any server.</p>
             </section>
 
             <!-- Charts -->
             <section class="charts-section">
                 <div class="chart-card">
                     <div class="chart-header">
-                        <h2 class="chart-title">Entropy by Component</h2>
+                        <h2 class="chart-title">Identifying Bits by Component</h2>
                         <span class="chart-subtitle">Higher = more identifying</span>
                     </div>
                     <div class="chart-wrap">
@@ -189,12 +188,11 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <p class="footer-note">All analysis runs locally in your browser. No data is collected or transmitted.</p>
-            <a href="https://github.com/yourusername/browser-fingerprint-analyzer" class="footer-link" target="_blank" rel="noopener">View on GitHub</a>
+            <a href="https://github.com/TheSanSki/browser-fingerprint-analyzer" class="footer-link" target="_blank" rel="noopener">View on GitHub</a>
         </div>
     </footer>
 
     <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fingerprintjs2/2.1.0/fingerprint2.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 
     <script src="assets/js/entropy.js"></script>
