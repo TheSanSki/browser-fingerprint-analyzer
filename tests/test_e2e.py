@@ -263,3 +263,16 @@ def test_firefox_protection_prefs_report(playwright, static_server, pref, capsys
         p.close()
     finally:
         b.close()
+
+
+# Extra: values from the browser or server are shown as text, never parsed as HTML.
+def test_html_in_values_is_rendered_as_text(make_page, api_server, browser):
+    if browser.browser_type.name != "chromium":
+        pytest.skip("checked on Chromium only")
+    payload = '<img src=x id=injected onerror="document.title=1">'
+    p = make_page(user_agent=f"Mozilla/5.0 {payload}")
+    page = p.open(api_server)
+    page.wait_for_selector("#headers-card", state="visible")
+    assert payload in page.locator("#headers-card").inner_text()
+    assert page.locator("#injected").count() == 0
+    assert page.title() != "1"
