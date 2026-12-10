@@ -1,0 +1,97 @@
+{
+  "retrieved": "2026-12-10",
+  "share_tables": {
+    "screenDesktop": {
+      "source": "StatCounter Global Stats, Desktop Screen Resolution Stats Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide",
+      "values": {
+        "1920x1080": 0.3221,
+        "1536x864": 0.0889,
+        "1366x768": 0.0716,
+        "1280x720": 0.0456,
+        "1280x1200": 0.0443,
+        "2560x1600": 0.0367
+      },
+      "min_p": 0.0367,
+      "residual": 0.3908
+    },
+    "screenMobile": {
+      "source": "StatCounter Global Stats, Mobile Screen Resolution Stats Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide",
+      "values": {
+        "414x896": 0.1229,
+        "360x800": 0.0919,
+        "384x832": 0.0661,
+        "390x844": 0.05,
+        "393x873": 0.0391,
+        "360x780": 0.0303
+      },
+      "min_p": 0.0303,
+      "residual": 0.5997
+    },
+    "osDesktop": {
+      "source": "StatCounter Global Stats, Desktop OS Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/os-market-share/desktop/worldwide",
+      "values": {
+        "Windows": 0.76,
+        "macOS": 0.161,
+        "Linux": 0.0612,
+        "Chrome OS": 0.0178
+      },
+      "min_p": 0.0178,
+      "residual": 0.001
+    },
+    "osMobile": {
+      "source": "StatCounter Global Stats, Mobile OS Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/os-market-share/mobile/worldwide",
+      "values": {
+        "Android": 0.7206,
+        "iOS": 0.2792
+      },
+      "min_p": 0.2792,
+      "residual": 0.001
+    },
+    "browserDesktop": {
+      "source": "StatCounter Global Stats, Desktop Browser Market Share Worldwide, Sep 2026",
+      "url": "https://gs.statcounter.com/browser-market-share/desktop/worldwide",
+      "values": {
+        "Chrome": 0.6509,
+        "Edge": 0.1464,
+        "Safari": 0.0806,
+        "Firefox": 0.0611,
+        "Opera": 0.0238,
+        "Brave": 0.0112
+      },
+      "min_p": 0.0112,
+      "residual": 0.026
+    },
+    "browserMobile": {
+      "source": "StatCounter Global Stats, Mobile Browser Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/browser-market-share/mobile/worldwide",
+      "values": {
+        "Chrome": 0.7126,
+        "Safari": 0.2124,
+        "Samsung Internet": 0.0303,
+        "Opera": 0.0177,
+        "UC Browser": 0.0095,
+        "Firefox": 0.006
+      },
+      "min_p": 0.006,
+      "residual": 0.0115
+    }
+  },
+  "literature": {
+    "webglRenderer": 6.833,
+    "hardwareConcurrency": 2.34,
+    "timezone": 2.064,
+    "languages": 1.73,
+    "deviceMemory": 1.611,
+    "maxTouchPoints": 1.463,
+    "colorDepth": 0.616
+  },
+  "literature_source": {
+    "source": "Berke et al., 'How Unique is Whose Web Browser?', PoPETs 2025, Table 1 (8,400 US adults, Dec 2023)",
+    "url": "https://arxiv.org/html/2410.06954v3",
+    "caveat": "Average Shannon entropy over the study's sample, not the rarity of any one user's value. US-only sample."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "_readme": "Where every number in data/priors.json comes from. Rebuild with: python3 pipeline/build_priors.py",
+  "retrieved": "2026-12-10",
+  "share_tables": {
+    "screenDesktop": {
+      "file": "screen_desktop.csv",
+      "source": "StatCounter Global Stats, Desktop Screen Resolution Stats Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide",
+      "notes": "Top 6 rows as listed on the page."
+    },
+    "screenMobile": {
+      "file": "screen_mobile.csv",
+      "source": "StatCounter Global Stats, Mobile Screen Resolution Stats Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide",
+      "notes": "Top 6 rows as listed on the page."
+    },
+    "osDesktop": {
+      "file": "os_desktop.csv",
+      "source": "StatCounter Global Stats, Desktop OS Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/os-market-share/desktop/worldwide",
+      "notes": "StatCounter lists 'OS X' (10.83) and 'macOS' (5.27) separately; merged into macOS because browsers now report a frozen macOS version. 'Unknown' and 0% rows dropped."
+    },
+    "osMobile": {
+      "file": "os_mobile.csv",
+      "source": "StatCounter Global Stats, Mobile OS Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/os-market-share/mobile/worldwide",
+      "notes": "Rows under 0.1% dropped."
+    },
+    "browserDesktop": {
+      "file": "browser_desktop.csv",
+      "source": "StatCounter Global Stats, Desktop Browser Market Share Worldwide, Sep 2026",
+      "url": "https://gs.statcounter.com/browser-market-share/desktop/worldwide",
+      "notes": "Most recent month available when retrieved was September 2026."
+    },
+    "browserMobile": {
+      "file": "browser_mobile.csv",
+      "source": "StatCounter Global Stats, Mobile Browser Market Share Worldwide, Nov 2026",
+      "url": "https://gs.statcounter.com/browser-market-share/mobile/worldwide",
+      "notes": "Top 6 rows as listed on the page."
+    }
+  },
+  "literature_entropy": {
+    "_source": "Berke et al., 'How Unique is Whose Web Browser?', PoPETs 2025, Table 1 (8,400 US adults, Dec 2023)",
+    "_url": "https://arxiv.org/html/2410.06954v3",
+    "_caveat": "Average Shannon entropy over the study's sample, not the rarity of any one user's value. US-only sample.",
+    "webglRenderer": 6.833,
+    "hardwareConcurrency": 2.34,
+    "timezone": 2.064,
+    "languages": 1.73,
+    "deviceMemory": 1.611,
+    "maxTouchPoints": 1.463,
+    "colorDepth": 0.616
+  }
+}

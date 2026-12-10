@@ -1,16 +1,13 @@
-# macOS System Files
+# macOS
 .DS_Store
 .AppleDouble
 .LSOverride
 
-# Archives & Temporary files
+# Temporary files
 *.log
 *.tmp
 *.zip
 
-# Next.js Archive dependencies & caches (if kept)
-nextjs-archive/node_modules/
-nextjs-archive/.next/
-nextjs-archive/out/
-nextjs-archive/build/
-nextjs-archive/.env*.local
+# Python
+__pycache__/
+.pytest_cache/
