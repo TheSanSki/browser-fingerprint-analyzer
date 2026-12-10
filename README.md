@@ -157,6 +157,10 @@ docs/how-it-works.md    plain-English explainer
 .github/workflows/      CI
 ```
 
+## Licence
+
+MIT, see [LICENSE](LICENSE). The StatCounter data in `data/` is CC BY-SA 3.0.
+
 ## References
 
 - EFF, "A Primer on Information Theory and Privacy" (2010). <https://www.eff.org/deeplinks/2010/01/primer-information-theory-and-privacy>
