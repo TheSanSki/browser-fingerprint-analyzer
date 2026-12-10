@@ -6,6 +6,7 @@ import { canvasProtection, inconsistencies } from './detect.js';
 import { scoreSignals, summarize, verdict, oneIn, UNSCORED } from './score.js';
 import { advice } from './advice.js';
 import { hashStr } from './hash.js';
+import { initCompare } from './compare.js';
 import {
   el, renderSummary, renderId, renderProtection, renderSignals, renderUnscored, renderError,
 } from './ui.js';
@@ -115,6 +116,8 @@ async function scan() {
 
     lastResult = buildExport({ id, summary, v, canvas, issues, rows, signals, priors });
     $('results').hidden = false;
+    // Not awaited: the optional server check must never hold up the results.
+    initCompare(signals, id).catch(err => console.error('Comparison unavailable:', err));
   } catch (err) {
     console.error('Scan failed:', err);
     renderError($('error'), 'The scan could not finish in this browser. Please try again.', scan);
